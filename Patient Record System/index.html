@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Patient Records</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="patient.js" defer></script>
+  <script src="validation.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#home">Medical Practice</a>
+  </header>
+
+  <main id="home" class="page">
+    <section class="page-heading" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Administration</p>
+        <h1 id="page-title">Patient records</h1>
+      </div>
+      <button class="button" id="addPatientButton" type="button">
+        Add patient
+      </button>
+    </section>
+
+
+
+    <section class="form-area" aria-labelledby="form-title">
+      <h2 id="form-title">Patient form</h2>
+      <form id="patientForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="firstName">First name</label>
+            <input id="firstName" name="firstName" type="text">
+          </div>
+
+          <div class="field">
+            <label for="lastName">Last name</label>
+            <input id="lastName" name="lastName" type="text">
+          </div>
+
+          <div class="field">
+            <label for="dateOfBirth">Date of birth</label>
+            <input id="dateOfBirth" name="dateOfBirth" type="date">
+          </div>
+
+          <div class="field">
+            <label for="sex">Sex</label>
+            <select id="sex" name="sex">
+              <option value="">Choose an option</option>
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="height">Height (cm)</label>
+            <input id="height" name="height" type="number">
+          </div>
+
+          <div class="field">
+            <label for="weight">Weight (kg)</label>
+            <input id="weight" name="weight" type="number">
+          </div>
+
+          <div class="field">
+            <label for="mobile">Mobile</label>
+            <input id="mobile" name="mobile" type="tel">
+          </div>
+
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email">
+          </div>
+
+          <div class="field field-wide">
+            <label for="healthInfo">Health information</label>
+            <textarea id="healthInfo" name="healthInfo" rows="3"></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="button button-secondary" id="cancelButton" type="button">
+            Cancel
+          </button>
+          <button class="button" type="submit">Save patient</button>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
