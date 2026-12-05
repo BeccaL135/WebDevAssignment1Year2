@@ -1,16 +1,17 @@
 'use strict';
 
-function createPatient(details) {
+function createPatient(details, existingIds = []) {
   const height = Number(details.height);
   const weight = Number(details.weight);
-  const age = calculateAge(details.dateOfBirth);
   const bmi = calculateBMI(height, weight);
+  const id = details.id || generateUniquePatientId(existingIds);
 
   return {
+    id,
     firstName: details.firstName.trim(),
     lastName: details.lastName.trim(),
     dateOfBirth: details.dateOfBirth,
-    age,
+    age: calculateAge(details.dateOfBirth),
     sex: details.sex,
     height,
     weight,
@@ -22,20 +23,24 @@ function createPatient(details) {
   };
 }
 
+function generateUniquePatientId(existingIds) {
+  let id;
+  do {
+    const randomPart = globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : Math.random().toString(36).slice(2, 10);
+    id = `PAT-${Date.now()}-${randomPart}`;
+  } while (existingIds.includes(id));
+  return id;
+}
+
 function calculateAge(dateOfBirth) {
   const birthDate = new Date(`${dateOfBirth}T00:00:00`);
   const today = new Date();
-
   let age = today.getFullYear() - birthDate.getFullYear();
   const birthdayHasNotPassed =
-    today.getMonth() < birthDate.getMonth() ||
-    (today.getMonth() === birthDate.getMonth() &&
-      today.getDate() < birthDate.getDate());
-
+    today.getMonth() < birthDate.getMonth() || (today.getMonth() === birthDate.getMonth() && today.getDate() < birthDate.getDate());
   if (birthdayHasNotPassed) {
     age -= 1;
   }
-
   return age;
 }
 

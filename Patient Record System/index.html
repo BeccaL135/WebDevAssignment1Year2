@@ -21,38 +21,41 @@
         <h1 id="page-title">Patient records</h1>
       </div>
       <button class="button" id="addPatientButton" type="button">
-            <section class="patient-area" aria-labelledby="patients-title">
-                <h2 id="patients-title">Patient</h2>
-                <p id="patientMessage">Enter details in the form to display a record.</p>
-                <div id="patientDisplay" aria-live="polite"></div>
-            </section>
+            add patient
       </button>
     </section>
 
-
+    <section class="patient-area" aria-labelledby="patients-title">
+      <h2 id="patients-title">Patients</h2>
+      <div id="successMessage" class="success-message" role="status" hidden></div>
+      <p id="emptyState" class="empty-state">No patient records saved yet.</p>
+      <div id="patientList" aria-live="polite"></div>
+    </section>
 
     <section class="form-area" aria-labelledby="form-title">
       <h2 id="form-title">Patient form</h2>
-      <form id="patientForm">
+      <form id="patientForm" novalidate>
+        <div id="formErrors" class="form-errors" role="alert" tabindex="-1" hidden>
+        </div>
         <div class="form-grid">
           <div class="field">
-            <label for="firstName">First name</label>
-            <input id="firstName" name="firstName" type="text">
+            <label for="firstName">First name <span class="required-marker" aria-hidden="true">*</span></label>
+            <input id="firstName" name="firstName" type="text" required>
           </div>
 
           <div class="field">
-            <label for="lastName">Last name</label>
-            <input id="lastName" name="lastName" type="text">
+            <label for="lastName">Last name <span class="required-marker" aria-hidden="true">*</span></label>
+            <input id="lastName" name="lastName" type="text" required>
           </div>
 
           <div class="field">
-            <label for="dateOfBirth">Date of birth</label>
-            <input id="dateOfBirth" name="dateOfBirth" type="date">
+            <label for="dateOfBirth">Date of birth <span class="required-marker" aria-hidden="true">*</span></label>
+            <input id="dateOfBirth" name="dateOfBirth" type="date" required>
           </div>
 
           <div class="field">
-            <label for="sex">Sex</label>
-            <select id="sex" name="sex">
+            <label for="sex">Sex <span class="required-marker" aria-hidden="true">*</span></label>
+            <select id="sex" name="sex" required>
               <option value="">Choose an option</option>
               <option value="Female">Female</option>
               <option value="Male">Male</option>
@@ -61,23 +64,23 @@
           </div>
 
           <div class="field">
-            <label for="height">Height (cm)</label>
-            <input id="height" name="height" type="number">
+            <label for="height">Height (cm) <span class="required-marker" aria-hidden="true">*</span></label>
+            <input id="height" name="height" type="number" min="30" max="200" step="0.1" required>
           </div>
 
           <div class="field">
-            <label for="weight">Weight (kg)</label>
-            <input id="weight" name="weight" type="number">
+            <label for="weight">Weight (kg) <span class="required-marker" aria-hidden="true">*</span></label>
+            <input id="weight" name="weight" type="number" min="1" max="200" step="0.1" required>
           </div>
 
           <div class="field">
-            <label for="mobile">Mobile</label>
-            <input id="mobile" name="mobile" type="tel">
+            <label for="mobile">Mobile <span class="required-marker" aria-hidden="true">*</span></label>
+            <input id="mobile" name="mobile" type="tel" required>
           </div>
 
           <div class="field">
-            <label for="email">Email</label>
-            <input id="email" name="email" type="email">
+            <label for="email">Email <span class="required-marker" aria-hidden="true">*</span></label>
+            <input id="email" name="email" type="email" required>
           </div>
 
           <div class="field field-wide">
