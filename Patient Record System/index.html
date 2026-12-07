@@ -28,8 +28,36 @@
     <section class="patient-area" aria-labelledby="patients-title">
       <h2 id="patients-title">Patients</h2>
       <div id="successMessage" class="success-message" role="status" hidden></div>
+        <label class="search-label" for="searchInput">Search patients</label>
+            <input
+                id="searchInput"
+                class="search-input"
+                type="search"
+                placeholder="Search name, ID, email or mobile"
+                autocomplete="off"
+            >
       <p id="emptyState" class="empty-state">No patient records saved yet.</p>
-      <div id="patientList" aria-live="polite"></div>
+      <div id="tableArea" class="table-scroll" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Patient</th>
+              <th scope="col">Patient ID</th>
+              <th scope="col">Age</th>
+              <th scope="col">BMI</th>
+              <th scope="col">BMI category</th>
+              <th scope="col">Details</th>
+            </tr>
+          </thead>
+          <tbody id="patientRows"></tbody>
+        </table>
+      </div>
+      <p id="noResults" class="empty-state" hidden>No patients match your search.</p>
+      <section id="detailsPanel" class="details-panel" aria-labelledby="detailsTitle" hidden>
+        <h2 id="detailsTitle">Patient details</h2>
+        <div id="detailsContent"></div>
+      </section>
+    
     </section>
 
     <section class="form-area" aria-labelledby="form-title">

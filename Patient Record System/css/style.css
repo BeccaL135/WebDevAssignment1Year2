@@ -125,37 +125,6 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
-@media (max-width: 560px) {
-  .page-heading {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .field-wide {
-    grid-column: auto;
-  }
-}
-
-#patientDisplay dl {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 16px 0 0;
-}
-
-#patientDisplay dt {
-  color: #69766f;
-  font-size: 13px;
-}
-
-#patientDisplay dd {
-  margin: 3px 0 0;
-}
-
 .required-marker {
   color: #a34f3e;
 }
@@ -178,7 +147,8 @@ textarea:focus-visible {
   margin-top: 5px;
 }
 
-.form-errors[hidden] {
+.form-errors[hidden],
+[hidden] {
   display: none;
 }
 
@@ -212,24 +182,91 @@ textarea[aria-invalid="true"]:focus {
   color: #69766f;
 }
 
-.patient-card {
-  margin-top: 14px;
-  padding: 14px;
+.search-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+
+.search-input {
+  width: 100%;
+  max-width: 440px;
+  margin-bottom: 16px;
+  padding: 9px;
+  border: 1px solid #cbd4cc;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 10px;
+  border-bottom: 1px solid #dfe4de;
+  vertical-align: top;
+}
+
+th {
+  color: #69766f;
+  font-size: 13px;
+}
+
+td {
+  font-size: 14px;
+}
+
+.patient-name-button,
+.view-button {
+  padding: 0;
+  color: #356c52;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.details-panel {
+  margin-top: 22px;
+  padding: 16px;
+  background: #f7f7f3;
   border: 1px solid #dfe4de;
   border-radius: 5px;
 }
 
-.patient-card h3 {
-  margin: 0 0 6px;
+.details-panel h2 {
+  margin-bottom: 12px;
+  font-size: 18px;
 }
 
-.patient-card p {
-  margin: 4px 0;
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
 }
 
-.patient-card .patient-id {
+.details-grid dt {
   color: #69766f;
-  font-size: 12px;
+  font-size: 13px;
+}
+
+.details-grid dd {
+  margin: 3px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.patient-id {
+  font-family: monospace;
 }
 
 @media (max-width: 560px) {
@@ -238,15 +275,12 @@ textarea[aria-invalid="true"]:focus {
     flex-direction: column;
   }
 
-  .form-grid {
+  .form-grid,
+  .details-grid {
     grid-template-columns: 1fr;
   }
 
   .field-wide {
     grid-column: auto;
-  }
-
-  #patientDisplay dl {
-    grid-template-columns: 1fr;
   }
 }
