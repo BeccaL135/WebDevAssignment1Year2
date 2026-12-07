@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'medical-practice-patients';
-const patientList = document.querySelector('#patientList');
+const patientList = document.querySelector('#patientRows');
 const emptyState = document.querySelector('#emptyState');
 const successMessage = document.querySelector('#successMessage');
 const formErrors = document.querySelector('#formErrors');
@@ -10,6 +10,11 @@ const patientMessage = document.querySelector('#patientMessage');
 const patientForm = document.querySelector('#patientForm');
 const addPatientButton = document.querySelector('#addPatientButton');
 const cancelButton = document.querySelector('#cancelButton');
+const searchInput = document.querySelector('#searchInput');
+const tableArea = document.querySelector('#tableArea');
+const noResults = document.querySelector('#noResults');
+const detailsPanel = document.querySelector('#detailsPanel');
+const detailsContent = document.querySelector('#detailsContent');
 
 let patients = loadPatients();
 
@@ -23,6 +28,16 @@ cancelButton.addEventListener('click', () => {
   patientForm.reset();
   clearValidationErrors();
   clearMessage();
+});
+
+searchInput.addEventListener('input', renderPatients);
+
+patientList.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-patient-id]');
+  if (!button) return;
+
+  const patient = patients.find((record) => record.id === button.dataset.patientId);
+  if (patient) showPatientDetails(patient);
 });
 
 patientForm.addEventListener('submit', (event) => {
@@ -51,12 +66,12 @@ patientForm.addEventListener('submit', (event) => {
   }
 });
 
-patientForm.addEventListener('input', () => {
-  if (!formErrors.hidden) {
-    const data = Object.fromEntries(new FormData(patientForm).entries());
-    showValidationErrors(validatePatient(data), false);
-  }
-});
+// patientForm.addEventListener('input', () => {
+//   if (!formErrors.hidden) {
+//     const data = Object.fromEntries(new FormData(patientForm).entries());
+//     showValidationErrors(validatePatient(data), false);
+//   }
+// });
 
 function loadPatients() {
   try {
@@ -76,23 +91,86 @@ function loadPatients() {
 }
 
 function renderPatients() {
+  const query = searchInput.value.trim().toLocaleLowerCase('en-GB');
+
+  const matchingPatients = patients.filter((patient) => {
+    const searchableText = [
+      patient.firstName,
+      patient.lastName,
+      patient.id,
+      patient.email,
+      patient.mobile
+    ].join(' ').toLocaleLowerCase('en-GB');
+
+    return searchableText.includes(query);
+  });
+
   patientList.replaceChildren();
   emptyState.hidden = patients.length > 0;
-  for (const patient of patients) {
-    const card = document.createElement('article');
-    card.className = 'patient-card';
-    const name = document.createElement('h3');
-    name.textContent = `${patient.firstName} ${patient.lastName}`;
-    const id = document.createElement('p');
-    id.className = 'patient-id';
-    id.textContent = `Patient ID: ${patient.id}`;
-    const age = document.createElement('p');
-    age.textContent = `Age: ${patient.age}`;
-    const bmi = document.createElement('p');
-    bmi.textContent = `BMI: ${Number(patient.bmi).toFixed(1)} (${patient.bmiCategory})`;
-    card.append(name, id, age, bmi);
-    patientList.append(card);
+  tableArea.hidden = matchingPatients.length === 0;
+  noResults.hidden = patients.length === 0 || matchingPatients.length > 0;
+
+  for (const patient of matchingPatients) {
+    const row = document.createElement('tr');
+    const nameCell = document.createElement('td');
+    const nameButton = document.createElement('button');
+    nameButton.type = 'button';
+    nameButton.className = 'patient-name-button';
+    nameButton.dataset.patientId = patient.id;
+    nameButton.textContent = `${patient.firstName} ${patient.lastName}`;
+    nameCell.append(nameButton);
+    const idCell = document.createElement('td');
+    idCell.className = 'patient-id';
+    idCell.textContent = patient.id;
+    const ageCell = document.createElement('td');
+    ageCell.textContent = `${patient.age}`;
+    const bmiCell = document.createElement('td');
+    bmiCell.textContent = Number(patient.bmi).toFixed(1);
+    const categoryCell = document.createElement('td');
+    categoryCell.textContent = patient.bmiCategory;
+    const detailsCell = document.createElement('td');
+    const detailsButton = document.createElement('button');
+    detailsButton.type = 'button';
+    detailsButton.className = 'view-button';
+    detailsButton.dataset.patientId = patient.id;
+    detailsButton.textContent = 'View';
+    detailsCell.append(detailsButton);
+    row.append(nameCell, idCell, ageCell, bmiCell, categoryCell, detailsCell);
+    patientList.append(row);
   }
+}
+
+function showPatientDetails(patient) {
+  const details = [
+    ['Patient ID', patient.id],
+    ['First name', patient.firstName],
+    ['Last name', patient.lastName],
+    ['Date of birth', patient.dateOfBirth],
+    ['Age', `${patient.age} years`],
+    ['Sex', patient.sex],
+    ['Height', `${patient.height} cm`],
+    ['Weight', `${patient.weight} kg`],
+    ['BMI', Number(patient.bmi).toFixed(1)],
+    ['BMI category', patient.bmiCategory],
+    ['Mobile', patient.mobile],
+    ['Email', patient.email],
+    ['Health information', patient.healthInfo || 'None provided']
+  ];
+
+  const list = document.createElement('dl');
+  list.className = 'details-grid';
+
+  for (const [label, value] of details) {
+    const term = document.createElement('dt');
+    const description = document.createElement('dd');
+    term.textContent = label;
+    description.textContent = value;
+    list.append(term, description);
+  }
+
+  detailsContent.replaceChildren(list);
+  detailsPanel.hidden = false;
+  detailsPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 function showValidationErrors(errors, moveFocus = true) {
