@@ -15,8 +15,17 @@ const tableArea = document.querySelector('#tableArea');
 const noResults = document.querySelector('#noResults');
 const detailsPanel = document.querySelector('#detailsPanel');
 const detailsContent = document.querySelector('#detailsContent');
+const formTitle = document.querySelector('#form-title');
+const saveButton = document.querySelector('#saveButton');
+const editPatientButton = document.querySelector('#editPatientButton');
+const deletePatientButton = document.querySelector('#deletePatientButton');
+const deleteConfirmation = document.querySelector('#deleteConfirmation');
+const confirmDeleteButton = document.querySelector('#confirmDeleteButton');
+const cancelDeleteButton = document.querySelector('#cancelDeleteButton');
 
 let patients = loadPatients();
+let selectedPatientId = null;
+let editingPatientId = null;
 
 renderPatients();
 
@@ -26,6 +35,9 @@ addPatientButton.addEventListener('click', () => {
 
 cancelButton.addEventListener('click', () => {
   patientForm.reset();
+  editingPatientId = null;
+  formTitle.textContent = 'Patient form';
+  saveButton.textContent = 'Save patient';
   clearValidationErrors();
   clearMessage();
 });
@@ -51,20 +63,96 @@ patientForm.addEventListener('submit', (event) => {
         return;
     }
 
-  const patient = createPatient(data, patients.map((record) => record.id));
-  const updatedPatients = [...patients, patient];
+  const originalPatient = editingPatientId
+    ? patients.find((patient) => patient.id === editingPatientId)
+    : null;
+
+  const patient = createPatient(
+    data,
+    patients.map((record) => record.id),
+    originalPatient
+  );
+
+  const updatedPatients = originalPatient
+    ? patients.map((record) => record.id === editingPatientId ? patient : record)
+    : [...patients, patient];
 
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedPatients));
     patients = updatedPatients;
+
     renderPatients();
     patientForm.reset();
+    editingPatientId = null;
+    formTitle.textContent = 'Patient form';
+    saveButton.textContent = 'Save patient';
     clearValidationErrors();
-    showMessage(`Patient saved successfully. Patient ID: ${patient.id}`);
+
+    showPatientDetails(patient);
+    showMessage(
+      originalPatient
+        ? `Patient updated. Patient ID: ${patient.id}`
+        : `Patient saved successfully. Patient ID: ${patient.id}`
+    );
   } catch (error) {
     showMessage('The patient could not be saved in this browser. Check browser storage and try again.', true);
   }
 });
+
+editPatientButton.addEventListener('click', () => {
+  const patient = patients.find((record) => record.id === selectedPatientId);
+  if (!patient) return;
+
+  editingPatientId = patient.id;
+  formTitle.textContent = 'Edit patient';
+  saveButton.textContent = 'Save changes';
+
+  for (const field of [
+    'firstName',
+    'lastName',
+    'dateOfBirth',
+    'sex',
+    'height',
+    'weight',
+    'mobile',
+    'email',
+    'healthInfo'
+  ]) {
+    patientForm.elements[field].value = patient[field] ?? '';
+  }
+
+  deleteConfirmation.hidden = true;
+  clearValidationErrors();
+  clearMessage();
+  document.querySelector('#firstName').focus();
+});
+
+deletePatientButton.addEventListener('click', () => {
+  deleteConfirmation.hidden = false;
+});
+
+cancelDeleteButton.addEventListener('click', () => {
+  deleteConfirmation.hidden = true;
+});
+
+confirmDeleteButton.addEventListener('click', () => {
+  const updatedPatients = patients.filter(
+    (patient) => patient.id !== selectedPatientId
+  );
+
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedPatients));
+    patients = updatedPatients;
+    selectedPatientId = null;
+    detailsPanel.hidden = true;
+    deleteConfirmation.hidden = true;
+    renderPatients();
+    showMessage('Patient record deleted.');
+  } catch (error) {
+    showMessage('The patient could not be deleted from this browser. Check browser storage and try again.', true);
+  }
+});
+
 
 // patientForm.addEventListener('input', () => {
 //   if (!formErrors.hidden) {
@@ -155,7 +243,9 @@ function showPatientDetails(patient) {
     ['Mobile', patient.mobile],
     ['Email', patient.email],
     ['Health information', patient.healthInfo || 'None provided']
-  ];
+    ]
+    selectedPatientId = patient.id;
+    ;
 
   const list = document.createElement('dl');
   list.className = 'details-grid';
