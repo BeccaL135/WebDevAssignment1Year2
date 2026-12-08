@@ -1,10 +1,18 @@
 'use strict';
 
-function createPatient(details, existingIds = []) {
+function createPatient(details, existingIds = [], originalPatient = null) {
   const height = Number(details.height);
   const weight = Number(details.weight);
   const bmi = calculateBMI(height, weight);
-  const id = details.id || generateUniquePatientId(existingIds);
+  const now = new Date().toISOString();
+
+  const id = originalPatient
+    ? originalPatient.id
+    : details.id || generateUniquePatientId(existingIds);
+
+  const createdAt = originalPatient
+    ? originalPatient.createdAt
+    : details.createdAt || now;
 
   return {
     id,
@@ -19,7 +27,7 @@ function createPatient(details, existingIds = []) {
     bmiCategory: getBMICategory(bmi),
     mobile: details.mobile.trim(),
     email: details.email.trim(),
-    healthInfo: details.healthInfo.trim()
+    healthInfo: (details.healthInfo || '').trim()
   };
 }
 

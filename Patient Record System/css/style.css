@@ -284,3 +284,30 @@ td {
     grid-column: auto;
   }
 }
+
+.record-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.button-danger {
+  color: #fff;
+  background: #a34f3e;
+}
+
+.delete-confirmation {
+  margin-top: 14px;
+  padding: 12px;
+  background: #fbefeb;
+  border: 1px solid #ecd1c8;
+  border-radius: 4px;
+}
+
+.delete-confirmation p {
+  margin-bottom: 10px;
+}
+
+.delete-confirmation[hidden] {
+  display: none;
+}

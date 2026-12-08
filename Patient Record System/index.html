@@ -56,6 +56,15 @@
       <section id="detailsPanel" class="details-panel" aria-labelledby="detailsTitle" hidden>
         <h2 id="detailsTitle">Patient details</h2>
         <div id="detailsContent"></div>
+        <div class="record-actions">
+            <button class="button" id="editPatientButton" type="button">Edit patient</button>
+            <button class="button button-danger" id="deletePatientButton" type="button">Delete patient</button>
+        </div>
+        <div id="deleteConfirmation" class="delete-confirmation" hidden>
+            <p>Delete this patient record? This cannot be undone.</p>
+            <button class="button button-danger" id="confirmDeleteButton" type="button">Confirm delete</button>
+            <button class="button button-secondary" id="cancelDeleteButton" type="button">Keep patient</button>
+        </div>
       </section>
     
     </section>
@@ -118,10 +127,9 @@
         </div>
 
         <div class="form-actions">
-          <button class="button button-secondary" id="cancelButton" type="button">
-            Cancel
-          </button>
-          <button class="button" type="submit">Save patient</button>
+          <button class="button button-secondary" id="cancelButton" type="button">Cancel</button>
+          <button class="button" type="submit">Submit patient</button>
+          <button class="button" id="saveButton" type="submit">Save patient</button>
         </div>
       </form>
     </section>
