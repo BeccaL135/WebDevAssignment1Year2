@@ -22,6 +22,8 @@ const deletePatientButton = document.querySelector('#deletePatientButton');
 const deleteConfirmation = document.querySelector('#deleteConfirmation');
 const confirmDeleteButton = document.querySelector('#confirmDeleteButton');
 const cancelDeleteButton = document.querySelector('#cancelDeleteButton');
+const categoryFilter = document.querySelector('#categoryFilter');
+const sortSelect = document.querySelector('#sortSelect');
 
 let patients = loadPatients();
 let selectedPatientId = null;
@@ -43,6 +45,9 @@ cancelButton.addEventListener('click', () => {
 });
 
 searchInput.addEventListener('input', renderPatients);
+
+categoryFilter.addEventListener('change', renderPatients);
+sortSelect.addEventListener('change', renderPatients);
 
 patientList.addEventListener('click', (event) => {
   const button = event.target.closest('[data-patient-id]');
@@ -179,7 +184,11 @@ function loadPatients() {
 }
 
 function renderPatients() {
+  renderStatistics();
+
   const query = searchInput.value.trim().toLocaleLowerCase('en-GB');
+  const selectedCategory = categoryFilter.value;
+  const sortOrder = sortSelect.value;
 
   const matchingPatients = patients.filter((patient) => {
     const searchableText = [
@@ -190,8 +199,28 @@ function renderPatients() {
       patient.mobile
     ].join(' ').toLocaleLowerCase('en-GB');
 
-    return searchableText.includes(query);
+    const matchesSearch = searchableText.includes(query);
+    const matchesCategory =
+      selectedCategory === 'all' ||
+      getBMICategory(calculateBMI(patient.height, patient.weight)) === selectedCategory;
+
+    return matchesSearch && matchesCategory;
   });
+
+  const sortFunctions = {
+    'name-asc': (a, b) =>
+      `${a.lastName} ${a.firstName}`.localeCompare(`${b.lastName} ${b.firstName}`, 'en-GB'),
+    'name-desc': (a, b) =>
+      `${b.lastName} ${b.firstName}`.localeCompare(`${a.lastName} ${a.firstName}`, 'en-GB'),
+    'age-desc': (a, b) => calculateAge(b.dateOfBirth) - calculateAge(a.dateOfBirth),
+    'age-asc': (a, b) => calculateAge(a.dateOfBirth) - calculateAge(b.dateOfBirth),
+    'bmi-desc': (a, b) =>
+      calculateBMI(b.height, b.weight) - calculateBMI(a.height, a.weight),
+    'bmi-asc': (a, b) =>
+      calculateBMI(a.height, a.weight) - calculateBMI(b.height, b.weight)
+  };
+
+  matchingPatients.sort(sortFunctions[sortOrder]);
 
   patientList.replaceChildren();
   emptyState.hidden = patients.length > 0;
@@ -200,6 +229,7 @@ function renderPatients() {
 
   for (const patient of matchingPatients) {
     const row = document.createElement('tr');
+
     const nameCell = document.createElement('td');
     const nameButton = document.createElement('button');
     nameButton.type = 'button';
@@ -207,15 +237,22 @@ function renderPatients() {
     nameButton.dataset.patientId = patient.id;
     nameButton.textContent = `${patient.firstName} ${patient.lastName}`;
     nameCell.append(nameButton);
+
     const idCell = document.createElement('td');
     idCell.className = 'patient-id';
     idCell.textContent = patient.id;
+
     const ageCell = document.createElement('td');
-    ageCell.textContent = `${patient.age}`;
+    ageCell.textContent = `${calculateAge(patient.dateOfBirth)}`;
+
+    const bmi = calculateBMI(patient.height, patient.weight);
+
     const bmiCell = document.createElement('td');
-    bmiCell.textContent = Number(patient.bmi).toFixed(1);
+    bmiCell.textContent = bmi.toFixed(1);
+
     const categoryCell = document.createElement('td');
-    categoryCell.textContent = patient.bmiCategory;
+    categoryCell.textContent = getBMICategory(bmi);
+
     const detailsCell = document.createElement('td');
     const detailsButton = document.createElement('button');
     detailsButton.type = 'button';
@@ -223,9 +260,50 @@ function renderPatients() {
     detailsButton.dataset.patientId = patient.id;
     detailsButton.textContent = 'View';
     detailsCell.append(detailsButton);
+
     row.append(nameCell, idCell, ageCell, bmiCell, categoryCell, detailsCell);
     patientList.append(row);
   }
+}
+
+function renderStatistics() {
+  document.querySelector('#totalPatients').textContent = patients.length;
+
+  for (const sex of ['Male', 'Female']) {
+    const group = patients.filter((patient) => patient.sex === sex);
+    const average = group.length
+      ? group.reduce(
+          (total, patient) => total + calculateBMI(patient.height, patient.weight),
+          0
+        ) / group.length
+      : null;
+
+    document.querySelector(`#avg${sex}`).textContent =
+      average === null ? '—' : average.toFixed(1);
+  }
+
+  const femalePatientsAge50Plus = patients.filter(
+    (patient) => patient.sex === 'Female' && calculateAge(patient.dateOfBirth) >= 50
+  ).length;
+
+  document.querySelector('#female50').textContent = femalePatientsAge50Plus;
+
+  const categoryCounts = {
+    Underweight: 0,
+    Normal: 0,
+    Overweight: 0,
+    Obese: 0
+  };
+
+  for (const patient of patients) {
+    const category = getBMICategory(calculateBMI(patient.height, patient.weight));
+    categoryCounts[category] += 1;
+  }
+
+  document.querySelector('#countUnderweight').textContent = categoryCounts.Underweight;
+  document.querySelector('#countNormal').textContent = categoryCounts.Normal;
+  document.querySelector('#countOverweight').textContent = categoryCounts.Overweight;
+  document.querySelector('#countObese').textContent = categoryCounts.Obese;
 }
 
 function showPatientDetails(patient) {

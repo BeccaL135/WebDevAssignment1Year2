@@ -28,14 +28,64 @@
     <section class="patient-area" aria-labelledby="patients-title">
       <h2 id="patients-title">Patients</h2>
       <div id="successMessage" class="success-message" role="status" hidden></div>
-        <label class="search-label" for="searchInput">Search patients</label>
-            <input
-                id="searchInput"
-                class="search-input"
-                type="search"
-                placeholder="Search name, ID, email or mobile"
-                autocomplete="off"
-            >
+      <section class="stats-grid" aria-label="Patient statistics">
+        <article class="stat-card">
+            <span>Total patients</span>
+            <strong id="totalPatients">0</strong>
+        </article>
+        <article class="stat-card">
+            <span>Average BMI · male</span>
+            <strong id="avgMale">—</strong>
+        </article>
+        <article class="stat-card">
+            <span>Average BMI · female</span>
+            <strong id="avgFemale">—</strong>
+        </article>
+        <article class="stat-card">
+            <span>Female patients · age 50+</span>
+            <strong id="female50">0</strong>
+        </article> </section>
+        <div class="bmi-counts" aria-label="Patient counts by BMI category">
+            <span>Underweight: <strong id="countUnderweight">0</strong></span>
+            <span>Normal: <strong id="countNormal">0</strong></span>
+            <span>Overweight: <strong id="countOverweight">0</strong></span>
+            <span>Obese: <strong id="countObese">0</strong></span>
+        </div>
+        <div class="patient-controls">
+            <div>
+                <label class="search-label" for="searchInput">Search patients</label>
+                    <input
+                        id="searchInput"
+                        class="search-input"
+                        type="search"
+                        placeholder="Search name, ID, email or mobile"
+                        autocomplete="off">
+            </div>
+
+            <div>
+                <label class="search-label" for="categoryFilter">BMI category</label>
+                    <select id="categoryFilter" class="filter-select">
+                    <option value="all">All categories</option>
+                    <option value="Underweight">Underweight</option>
+                    <option value="Normal">Normal</option>
+                    <option value="Overweight">Overweight</option>
+                    <option value="Obese">Obese</option>
+                    </select>
+            </div>
+
+            <div>
+                <label class="search-label" for="sortSelect">Sort by</label>
+                    <select id="sortSelect" class="filter-select">
+                    <option value="name-asc">Name · A to Z</option>
+                    <option value="name-desc">Name · Z to A</option>
+                    <option value="age-desc">Age · oldest first</option>
+                    <option value="age-asc">Age · youngest first</option>
+                    <option value="bmi-desc">BMI · highest first</option>
+                    <option value="bmi-asc">BMI · lowest first</option>
+                    </select>
+            </div>
+        </div>
+        
       <p id="emptyState" class="empty-state">No patient records saved yet.</p>
       <div id="tableArea" class="table-scroll" hidden>
         <table>

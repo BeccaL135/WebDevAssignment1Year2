@@ -311,3 +311,75 @@ td {
 .delete-confirmation[hidden] {
   display: none;
 }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.stat-card {
+  padding: 12px;
+  background: #f7f7f3;
+  border: 1px solid #dfe4de;
+  border-radius: 5px;
+}
+
+.stat-card span,
+.stat-card strong {
+  display: block;
+}
+
+.stat-card span {
+  color: #69766f;
+  font-size: 13px;
+}
+
+.stat-card strong {
+  margin-top: 5px;
+  font-size: 22px;
+}
+
+.bmi-counts,
+.patient-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.bmi-counts {
+  padding: 12px;
+  background: #eef1eb;
+  border-radius: 5px;
+}
+
+.patient-controls {
+  align-items: end;
+}
+
+.patient-controls > div:first-child {
+  flex: 1;
+  min-width: 220px;
+}
+
+.filter-select {
+  min-height: 38px;
+  padding: 8px;
+  border: 1px solid #cbd4cc;
+  border-radius: 4px;
+  background: #fff;
+  font: inherit;
+}
+
+@media (max-width: 700px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .patient-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
