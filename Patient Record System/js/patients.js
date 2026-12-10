@@ -6,13 +6,9 @@ function createPatient(details, existingIds = [], originalPatient = null) {
   const bmi = calculateBMI(height, weight);
   const now = new Date().toISOString();
 
-  const id = originalPatient
-    ? originalPatient.id
-    : details.id || generateUniquePatientId(existingIds);
+  const id = originalPatient ? originalPatient.id : details.id || generateUniquePatientId(existingIds);
 
-  const createdAt = originalPatient
-    ? originalPatient.createdAt
-    : details.createdAt || now;
+  const createdAt = originalPatient ? originalPatient.createdAt : details.createdAt || now;
 
   return {
     id,
@@ -41,20 +37,44 @@ function generateUniquePatientId(existingIds) {
 }
 
 function calculateAge(dateOfBirth) {
-  const birthDate = new Date(`${dateOfBirth}T00:00:00`);
-  const today = new Date();
-  let age = today.getFullYear() - birthDate.getFullYear();
-  const birthdayHasNotPassed =
-    today.getMonth() < birthDate.getMonth() || (today.getMonth() === birthDate.getMonth() && today.getDate() < birthDate.getDate());
-  if (birthdayHasNotPassed) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateOfBirth || '');
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const birthDate = new Date(Date.UTC(year, month - 1, day));
+
+  if (
+    birthDate.getUTCFullYear() !== year ||
+    birthDate.getUTCMonth() !== month - 1 ||
+    birthDate.getUTCDate() !== day
+    ) {
+        return null;
+    }
+    let age = today.getFullYear() - year;
+        const birthdayHasNotPassed = today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day);
+    if (birthdayHasNotPassed) {
     age -= 1;
   }
-  return age;
+    return age;
 }
 
 function calculateBMI(heightCm, weightKg) {
-  const heightMetres = heightCm / 100;
-  return weightKg / (heightMetres * heightMetres);
+  const height = Number(heightCm);
+  const weight = Number(weightKg);
+
+  if (
+    !Number.isFinite(height) ||
+    !Number.isFinite(weight) ||
+    height <= 0 ||
+    weight <= 0
+  ) {
+    return null;
+  }
+
+  const heightMetres = height / 100;
+  return weight / (heightMetres * heightMetres);
 }
 
 function getBMICategory(bmi) {

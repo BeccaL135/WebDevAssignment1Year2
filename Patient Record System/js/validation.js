@@ -26,19 +26,33 @@ function validatePatient(data) {
     });
   }
 
-  const date = data.dateOfBirth;
-  const parsedDate = date ? new Date(`${date}T00:00:00`) : null;
+  const date = data.dateOfBirth || '';
+  const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  const age = calculateAge(date);
 
-  if (!date || !parsedDate || Number.isNaN(parsedDate.getTime()) ||
-      parsedDate.toISOString().slice(0, 10) !== date) {
-    errors.push({ field: 'dateOfBirth', message: 'Enter a valid date of birth.' });
+if (!dateMatch || age === null) {
+    errors.push({
+      field: 'dateOfBirth',
+      message: 'Enter a real date of birth.'
+    });
   } else {
-    const age = calculateAge(date);
+    const today = new Date();
+    const todayString = [
+      today.getFullYear(),
+      String(today.getMonth() + 1).padStart(2, '0'),
+      String(today.getDate()).padStart(2, '0')
+    ].join('-');
 
-    if (parsedDate > new Date()) {
-      errors.push({ field: 'dateOfBirth', message: 'Date of birth cannot be in the future.' });
+    if (date > todayString) {
+      errors.push({
+        field: 'dateOfBirth',
+        message: 'Date of birth cannot be in the future.'
+      });
     } else if (age < 0 || age > 120) {
-      errors.push({ field: 'dateOfBirth', message: 'Age must be between 0 and 120 years.' });
+      errors.push({
+        field: 'dateOfBirth',
+        message: 'Age must be between 0 and 120 years.'
+      });
     }
   }
   
