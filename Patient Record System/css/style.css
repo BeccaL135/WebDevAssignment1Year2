@@ -383,3 +383,106 @@ td {
     flex-direction: column;
   }
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ADDED: Keep elements marked hidden from appearing due to other display rules. */
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 700px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .patient-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .patient-controls > div {
+    width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .site-header {
+    padding: 14px 16px;
+  }
+
+  .page {
+    width: calc(100% - 24px);
+    margin: 24px auto;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .patient-area,
+  .form-area {
+    padding: 15px;
+  }
+
+  .form-grid,
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .field-wide {
+    grid-column: auto;
+  }
+
+  .bmi-counts {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .form-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .form-actions .button,
+  .record-actions .button,
+  .delete-confirmation .button {
+    width: 100%;
+  }
+
+  .record-actions,
+  .delete-confirmation {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .delete-confirmation[hidden] {
+    display: none !important;
+  }
+}
+
+/* ADDED: Respect the visitor's reduced-motion preference. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

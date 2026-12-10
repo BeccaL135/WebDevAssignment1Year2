@@ -20,15 +20,23 @@
         <p class="eyebrow">Administration</p>
         <h1 id="page-title">Patient records</h1>
       </div>
-      <button class="button" id="addPatientButton" type="button">
-            add patient
-      </button>
+      <button class="button" id="addPatientButton" type="button"> add patient </button>
     </section>
 
     <section class="patient-area" aria-labelledby="patients-title">
-      <h2 id="patients-title">Patients</h2>
-      <div id="successMessage" class="success-message" role="status" hidden></div>
-      <section class="stats-grid" aria-label="Patient statistics">
+        <h2 id="patients-title">Patients</h2>
+        <div
+            id="successMessage"
+            class="success-message"
+            role="status"
+            aria-live="polite"
+            tabindex="-1"
+            hidden>
+        </div>
+        <button class="button button-secondary export-button" id="exportButton" type="button">Export CSV</button>
+        
+      <section class="stats-grid" aria-labelledby="statistics-title">
+        <h2 id="statistics-title" class="sr-only">Patient statistics</h2>
         <article class="stat-card">
             <span>Total patients</span>
             <strong id="totalPatients">0</strong>
@@ -52,7 +60,7 @@
             <span>Obese: <strong id="countObese">0</strong></span>
         </div>
         <div class="patient-controls">
-            <div>
+            <div class="search-control">
                 <label class="search-label" for="searchInput">Search patients</label>
                     <input
                         id="searchInput"
@@ -109,14 +117,22 @@
         <div class="record-actions">
             <button class="button" id="editPatientButton" type="button">Edit patient</button>
             <button class="button button-danger" id="deletePatientButton" type="button">Delete patient</button>
-        </div>
-        <div id="deleteConfirmation" class="delete-confirmation" hidden>
-            <p>Delete this patient record? This cannot be undone.</p>
-            <button class="button button-danger" id="confirmDeleteButton" type="button">Confirm delete</button>
-            <button class="button button-secondary" id="cancelDeleteButton" type="button">Keep patient</button>
+        <div
+          id="deleteConfirmation"
+          class="delete-confirmation"
+          role="group"
+          aria-labelledby="deleteConfirmationTitle"
+          hidden>
+          <h3 id="deleteConfirmationTitle">Delete this patient?</h3>
+          <p>This cannot be undone.</p>
+          <button class="button button-danger" id="confirmDeleteButton" type="button">
+            Confirm delete
+          </button>
+          <button class="button button-secondary" id="cancelDeleteButton" type="button">
+            Keep patient
+          </button>
         </div>
       </section>
-    
     </section>
 
     <section class="form-area" aria-labelledby="form-title">
@@ -178,7 +194,6 @@
 
         <div class="form-actions">
           <button class="button button-secondary" id="cancelButton" type="button">Cancel</button>
-          <button class="button" type="submit">Submit patient</button>
           <button class="button" id="saveButton" type="submit">Save patient</button>
         </div>
       </form>

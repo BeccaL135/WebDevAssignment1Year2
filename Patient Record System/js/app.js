@@ -50,7 +50,7 @@ categoryFilter.addEventListener('change', renderPatients);
 sortSelect.addEventListener('change', renderPatients);
 
 patientList.addEventListener('click', (event) => {
-  const button = event.target.closest('[data-patient-id]');
+  const button = event.target.closest('button[data-patient-id]');
   if (!button) return;
 
   const patient = patients.find((record) => record.id === button.dataset.patientId);
@@ -61,16 +61,13 @@ patientForm.addEventListener('submit', (event) => {
   event.preventDefault();
   const data = Object.fromEntries(new FormData(patientForm).entries());
   const errors = validatePatient(data);
-
-    showValidationErrors(errors);
-        if (errors.length > 0) {
-            clearMessage();
+  showValidationErrors(errors);
+  if (errors.length > 0) {
+        clearMessage();
         return;
-    }
+  }
 
-  const originalPatient = editingPatientId
-    ? patients.find((patient) => patient.id === editingPatientId)
-    : null;
+  const originalPatient = editingPatientId ? patients.find((patient) => patient.id === editingPatientId) : null;
 
   const patient = createPatient(
     data,
@@ -85,7 +82,6 @@ patientForm.addEventListener('submit', (event) => {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedPatients));
     patients = updatedPatients;
-
     renderPatients();
     patientForm.reset();
     editingPatientId = null;
@@ -166,6 +162,8 @@ confirmDeleteButton.addEventListener('click', () => {
 //   }
 // });
 
+exportButton.addEventListener('click', exportPatientsToCSV);
+
 function loadPatients() {
   try {
     const savedRecords = localStorage.getItem(STORAGE_KEY);
@@ -199,6 +197,8 @@ function renderPatients() {
       patient.mobile
     ].join(' ').toLocaleLowerCase('en-GB');
 
+    const bmi = calculateBMI(patient.height, patient.weight);
+    const category = getBMICategory(bmi);
     const matchesSearch = searchableText.includes(query);
     const matchesCategory =
       selectedCategory === 'all' ||
@@ -220,7 +220,7 @@ function renderPatients() {
       calculateBMI(a.height, a.weight) - calculateBMI(b.height, b.weight)
   };
 
-  matchingPatients.sort(sortFunctions[sortOrder]);
+  matchingPatients.sort(sortFunctions[sortOrder]|| sortFunctions['name-asc']);
 
   patientList.replaceChildren();
   emptyState.hidden = patients.length > 0;
@@ -271,20 +271,12 @@ function renderStatistics() {
 
   for (const sex of ['Male', 'Female']) {
     const group = patients.filter((patient) => patient.sex === sex);
-    const average = group.length
-      ? group.reduce(
-          (total, patient) => total + calculateBMI(patient.height, patient.weight),
-          0
-        ) / group.length
-      : null;
+    const average = group.length ? group.reduce((total, patient) => total + calculateBMI(patient.height, patient.weight),0) / group.length: null;
 
-    document.querySelector(`#avg${sex}`).textContent =
-      average === null ? '—' : average.toFixed(1);
+    document.querySelector(`#avg${sex}`).textContent = average === null ? '—' : average.toFixed(1);
   }
 
-  const femalePatientsAge50Plus = patients.filter(
-    (patient) => patient.sex === 'Female' && calculateAge(patient.dateOfBirth) >= 50
-  ).length;
+  const femalePatientsAge50Plus = patients.filter((patient) => patient.sex === 'Female' && calculateAge(patient.dateOfBirth) >= 50).length;
 
   document.querySelector('#female50').textContent = femalePatientsAge50Plus;
 
@@ -297,7 +289,9 @@ function renderStatistics() {
 
   for (const patient of patients) {
     const category = getBMICategory(calculateBMI(patient.height, patient.weight));
-    categoryCounts[category] += 1;
+    if (Object.hasOwn(categoryCounts, category)) {
+      categoryCounts[category] += 1;
+    }
   }
 
   document.querySelector('#countUnderweight').textContent = categoryCounts.Underweight;
@@ -306,7 +300,13 @@ function renderStatistics() {
   document.querySelector('#countObese').textContent = categoryCounts.Obese;
 }
 
-function showPatientDetails(patient) {
+function showPatientDetails(patient, moveFocus = true) {
+  selectedPatientId = patient.id;
+  deleteConfirmation.hidden = true;
+
+  const age = calculateAge(patient.dateOfBirth);
+  const bmi = calculateBMI(patient.height, patient.weight);
+  const category = getBMICategory(bmi);
   const details = [
     ['Patient ID', patient.id],
     ['First name', patient.firstName],
@@ -325,8 +325,10 @@ function showPatientDetails(patient) {
     selectedPatientId = patient.id;
     ;
 
-  const list = document.createElement('dl');
-  list.className = 'details-grid';
+    detailsTitle.textContent = `Patient details: ${patient.firstName} ${patient.lastName}`;
+    
+    const list = document.createElement('dl');
+    list.className = 'details-grid';
 
   for (const [label, value] of details) {
     const term = document.createElement('dt');
@@ -338,7 +340,28 @@ function showPatientDetails(patient) {
 
   detailsContent.replaceChildren(list);
   detailsPanel.hidden = false;
-  detailsPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  if (moveFocus) {
+    scrollToElement(detailsPanel);
+    detailsPanel.focus();
+  }
+}
+
+function formatDate(dateString) {
+  if (!dateString) return 'Not recorded';
+
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateString);
+  if (!match) return dateString;
+
+  return `${match[3]}/${match[2]}/${match[1]}`;
+}
+
+function formatDateTime(dateString) {
+  if (!dateString) return 'Not recorded';
+
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return 'Not recorded';
+
+  return date.toLocaleString('en-GB');
 }
 
 function showValidationErrors(errors, moveFocus = true) {
@@ -387,4 +410,73 @@ function clearMessage() {
   successMessage.textContent = '';
   successMessage.classList.remove('error-message');
   successMessage.hidden = true;
+}
+function exportPatientsToCSV() {
+  if (patients.length === 0) {
+    showMessage('There are no patient records to export.', true);
+    successMessage.focus();
+    return;
+  }
+
+  const fields = [
+    ['Patient ID', (patient) => patient.id],
+    ['First name', (patient) => patient.firstName],
+    ['Last name', (patient) => patient.lastName],
+    ['Date of birth', (patient) => patient.dateOfBirth],
+    ['Age', (patient) => calculateAge(patient.dateOfBirth)],
+    ['Sex', (patient) => patient.sex],
+    ['Height (cm)', (patient) => patient.height],
+    ['Weight (kg)', (patient) => patient.weight],
+    ['BMI', (patient) => {
+      const bmi = calculateBMI(patient.height, patient.weight);
+      return bmi === null ? '' : bmi.toFixed(1);
+    }],
+    ['BMI category', (patient) =>
+      getBMICategory(calculateBMI(patient.height, patient.weight))],
+    ['Mobile', (patient) => patient.mobile],
+    ['Email', (patient) => patient.email],
+    ['Health information', (patient) => patient.healthInfo],
+    ['Created', (patient) => patient.createdAt]
+  ];
+
+  const csvCell = (value) => {
+    let text = String(value ?? '');
+    if (/^[\s]*[=+\-@]/.test(text)) {
+      text = `'${text}`;
+    }
+
+    return `"${text.replace(/"/g, '""')}"`;
+  };
+
+  const rows = [
+    fields.map(([heading]) => csvCell(heading)).join(','),
+    ...patients.map((patient) =>
+      fields.map(([, valueFor]) => csvCell(valueFor(patient))).join(',')
+    )
+  ];
+
+  const blob = new Blob([`\uFEFF${rows.join('\r\n')}`], {
+    type: 'text/csv;charset=utf-8'
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.download = 'patient-records.csv';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  showMessage('CSV export downloaded.');
+}
+function scrollToElement(element) {
+  const reduceMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
+
+  element.scrollIntoView({
+    behavior: reduceMotion ? 'auto' : 'smooth',
+    block: 'start'
+  });
 }
