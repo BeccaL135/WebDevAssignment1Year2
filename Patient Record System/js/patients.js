@@ -12,6 +12,7 @@ function createPatient(details, existingIds = [], originalPatient = null) {
 
   return {
     id,
+    createdAt,
     firstName: details.firstName.trim(),
     lastName: details.lastName.trim(),
     dateOfBirth: details.dateOfBirth,
@@ -38,7 +39,9 @@ function generateUniquePatientId(existingIds) {
 
 function calculateAge(dateOfBirth) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateOfBirth || '');
-  if (!match) return null;
+  if (!match) {
+    return null;
+  }
 
   const year = Number(match[1]);
   const month = Number(match[2]);
@@ -52,8 +55,12 @@ function calculateAge(dateOfBirth) {
     ) {
         return null;
     }
+    const date = new Date();
+
+    const today = new Date();
     let age = today.getFullYear() - year;
-        const birthdayHasNotPassed = today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day);
+
+    const birthdayHasNotPassed = today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day);
     if (birthdayHasNotPassed) {
     age -= 1;
   }

@@ -1,21 +1,20 @@
 :root {
   color: #283631;
-  background: #f4f2eb;
-  font-family: Arial, Helvetica, sans-serif;
+  background: #ebe9e2;
   font-size: 15px;
   line-height: 1.5;
   scroll-behavior: smooth;
 
-  --ink: #283631;
-  --muted: #68746d;
-  --paper: #f4f2eb;
-  --surface: #fffefa;
-  --line: #d8d8ce;
-  --green: #315b49;
-  --green-dark: #254638;
-  --green-pale: #e8ede7;
-  --rust: #98513e;
-  --rust-pale: #f5e9e3;
+  --ink: #183b2f;
+  --muted: #877869;
+  --paper: #a9cfa7d4;
+  --surface: #d9e8ca5b;
+  --line: #2c4b2f;
+  --green: #645536;
+  --green-dark: #202d28;
+  --green-pale: #d0eacb;
+  --rust: #59362d;
+  --rust-pale: #f5c6ae;
 }
 
 * {
@@ -82,7 +81,6 @@ p {
 
 h1 {
   margin-bottom: 0;
-  font-family: Arial, Helvetica, sans-serif;
   font-size: 32px;
   font-weight: 700;
   letter-spacing: normal;
@@ -101,7 +99,6 @@ h1 {
 .patient-area > h2,
 .form-area > h2 {
   margin-bottom: 17px;
-  font-family: Georgia, "Times New Roman", serif;
   font-size: 23px;
   font-weight: 400;
 }
@@ -181,7 +178,6 @@ h1 {
 .stat-card strong {
   margin-top: 5px;
   color: var(--green-dark);
-  font-family: Georgia, "Times New Roman", serif;
   font-size: 25px;
   font-weight: 400;
   line-height: 1.2;
@@ -304,7 +300,6 @@ tbody tr:hover {
 
 .patient-id {
   overflow-wrap: anywhere;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
 }
 
@@ -318,7 +313,6 @@ tbody tr:hover {
 
 .details-panel h2 {
   margin-bottom: 15px;
-  font-family: Georgia, "Times New Roman", serif;
   font-size: 21px;
   font-weight: 400;
 }
