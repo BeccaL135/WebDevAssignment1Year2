@@ -162,8 +162,6 @@ confirmDeleteButton.addEventListener('click', () => {
 //   }
 // });
 
-exportButton.addEventListener('click', exportPatientsToCSV);
-
 function loadPatients() {
   try {
     const savedRecords = localStorage.getItem(STORAGE_KEY);
