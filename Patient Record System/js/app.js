@@ -15,6 +15,7 @@ const tableArea = document.querySelector('#tableArea');
 const noResults = document.querySelector('#noResults');
 const detailsPanel = document.querySelector('#detailsPanel');
 const detailsContent = document.querySelector('#detailsContent');
+const detailsTitle = document.querySelector('#detailsTitle');
 const formTitle = document.querySelector('#form-title');
 const saveButton = document.querySelector('#saveButton');
 const editPatientButton = document.querySelector('#editPatientButton');
@@ -59,15 +60,19 @@ patientList.addEventListener('click', (event) => {
 
 patientForm.addEventListener('submit', (event) => {
   event.preventDefault();
+
   const data = Object.fromEntries(new FormData(patientForm).entries());
   const errors = validatePatient(data);
   showValidationErrors(errors);
+
   if (errors.length > 0) {
-        clearMessage();
-        return;
+    clearMessage();
+    return;
   }
 
-  const originalPatient = editingPatientId ? patients.find((patient) => patient.id === editingPatientId) : null;
+  const originalPatient = editingPatientId
+    ? patients.find((patient) => patient.id === editingPatientId)
+    : null;
 
   const patient = createPatient(
     data,
@@ -75,29 +80,38 @@ patientForm.addEventListener('submit', (event) => {
     originalPatient
   );
 
-  const updatedPatients = originalPatient
-    ? patients.map((record) => record.id === editingPatientId ? patient : record)
-    : [...patients, patient];
+  const updatedPatients = originalPatient ? patients.map((record) => record.id === editingPatientId ? patient : record): [...patients, patient];
 
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedPatients));
+    const patientData = JSON.stringify(updatedPatients);
+    localStorage.setItem(STORAGE_KEY, patientData);
+    sessionStorage.setItem(STORAGE_KEY, patientData);
     patients = updatedPatients;
-    renderPatients();
+  } catch (error) {
+    showMessage(
+      'The patient could not be saved.',
+      true
+    );
+    return;
+  }
+
+  renderPatients();
     patientForm.reset();
     editingPatientId = null;
     formTitle.textContent = 'Patient form';
     saveButton.textContent = 'Save patient';
     clearValidationErrors();
-
+    nameButton.textContent =`${patient.firstName} ${patient.lastName}`;
     showPatientDetails(patient);
     showMessage(
-      originalPatient
-        ? `Patient updated. Patient ID: ${patient.id}`
-        : `Patient saved successfully. Patient ID: ${patient.id}`
+    originalPatient
+    ? `Patient updated. Patient ID: ${patient.id}`
+    : `Patient saved successfully. Patient ID: ${patient.id}`
     );
-  } catch (error) {
-    showMessage('The patient could not be saved in this browser. Check browser storage and try again.', true);
-  }
+        console.log(
+    'Saved Patients:',
+    JSON.parse(localStorage.getItem(STORAGE_KEY))
+    );
 });
 
 editPatientButton.addEventListener('click', () => {
@@ -154,26 +168,21 @@ confirmDeleteButton.addEventListener('click', () => {
   }
 });
 
-
-// patientForm.addEventListener('input', () => {
-//   if (!formErrors.hidden) {
-//     const data = Object.fromEntries(new FormData(patientForm).entries());
-//     showValidationErrors(validatePatient(data), false);
-//   }
-// });
-
 function loadPatients() {
   try {
+    const localData = localStorage.getItem(STORAGE_KEY);
+    const sessionData = sessionStorage.getItem(STORAGE_KEY);
     const savedRecords = localStorage.getItem(STORAGE_KEY);
     if (!savedRecords) {
       return [];
     }
     const parsedRecords = JSON.parse(savedRecords);
     if (!Array.isArray(parsedRecords)) {
-      throw new Error('Saved patient data is not a list.');
+      return [];
     }
-    return parsedRecords.filter((patient) => patient && patient.id);
-  } catch (error) {
+    return parsedRecords;
+    } catch (error) {
+        console.error(error);
     showMessage('Saved patient records could not be loaded from this browser.', true);
     return [];
   }
@@ -241,7 +250,7 @@ function renderPatients() {
     idCell.textContent = patient.id;
 
     const ageCell = document.createElement('td');
-    ageCell.textContent = `${calculateAge(patient.dateOfBirth)}`;
+    ageCell.textContent =calculateAge(patient.dateOfBirth);
 
     const bmi = calculateBMI(patient.height, patient.weight);
 
@@ -269,8 +278,14 @@ function renderStatistics() {
 
   for (const sex of ['Male', 'Female']) {
     const group = patients.filter((patient) => patient.sex === sex);
-    const average = group.length ? group.reduce((total, patient) => total + calculateBMI(patient.height, patient.weight),0) / group.length: null;
-
+    const average =
+    group.length
+        ? group.reduce(
+        (total, patient) =>
+            total + calculateBMI(patient.height, patient.weight),
+        0
+        ) / group.length
+        : null;
     document.querySelector(`#avg${sex}`).textContent = average === null ? '—' : average.toFixed(1);
   }
 
@@ -288,7 +303,7 @@ function renderStatistics() {
   for (const patient of patients) {
     const category = getBMICategory(calculateBMI(patient.height, patient.weight));
     if (Object.hasOwn(categoryCounts, category)) {
-      categoryCounts[category] += 1;
+      categoryCounts[category] ++;
     }
   }
 
